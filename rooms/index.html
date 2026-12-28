@@ -8,13 +8,42 @@
 <meta name="apple-mobile-web-app-title" content="VL 남은 호실">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="VL르웨스트 남은 호실"><meta property="og:description" content="타입별, 층별 남은 호실을 볼 수 있습니다."><title>VL 남은 호실</title>
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon512.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
 <style id="ls">*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}#login{font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:420px;margin:12vh auto 0;padding:0 24px;color:#000}#login h1{font-size:26px;margin-bottom:12px}#login label{display:block;margin-top:20px}#login input,#login button{font:inherit;width:100%;height:54px;border:1px solid #000;border-radius:0;padding:0 12px;-webkit-appearance:none}#login button{background:#00205b;color:#fff;margin-top:12px}#login #lm{color:#b00000;min-height:1.6em;margin-top:8px}#login small{display:block;font-size:15px;margin-top:20px;color:#444}</style>
 </head>
 <body>
 <div id="login"><h1>VL 남은 호실</h1><p id="lm" role="status">여는 중입니다.</p></div>
 <script>
 // 비밀번호 없음. 주소를 아는 사람은 누구나 열 수 있다. 아래 값은 저장소 검색에 내용이 걸리지 않게 하는 용도일 뿐이다.
+
+// ---------- 앱 설치 버튼 ----------
+const FLAG = 'inst-rooms', UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), AND = /Android/.test(UA), TALK = /KAKAOTALK/i.test(UA), INAPP = TALK || /NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(UA);
+let ask = null, ib = null;
+const mark = v => { try { v ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch (e) {} if (ib) ib.hidden = v; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; mark(false); }); // 설치 창이 준비됨 = 아직 설치 안 됨
+addEventListener('appinstalled', () => { ask = null; mark(true); });
+function guide(title, steps) {
+  const d = document.createElement('div'); d.id = 'ig'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+  d.innerHTML = '<div><h2>' + title + '</h2><ol>' + steps.map(s => '<li>' + s + '</li>').join('') + '</ol><button type="button">확인</button></div>';
+  const x = () => { d.remove(); ib && ib.focus(); }; d.onclick = e => { e.stopPropagation(); if (e.target === d || e.target.tagName === 'BUTTON') x(); }; d.onkeydown = e => { if (e.key === 'Escape') x(); };
+  document.body.append(d); d.querySelector('button').focus();
+}
+async function install(e) {
+  e.stopPropagation(); const url = location.origin + location.pathname;
+  if (TALK) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); setTimeout(() => { if (!document.hidden) guide(IOS ? '사파리에서 열어 주세요' : '크롬에서 열어 주세요', ['화면의 점 세 개나 공유 버튼을 누릅니다.', '"다른 브라우저로 열기"를 누릅니다.', '열린 화면에서 "앱 설치"를 다시 누릅니다.']); }, 1800); return; }
+  if (ask) { const p = ask; ask = null; p.prompt(); const r = await p.userChoice; if (r.outcome === 'accepted') mark(true); return; }
+  if (INAPP) return guide(IOS ? '사파리에서 열어 주세요' : '크롬에서 열어 주세요', ['화면의 메뉴 버튼을 누릅니다.', '"다른 브라우저로 열기"를 누릅니다.', '열린 화면에서 "앱 설치"를 다시 누릅니다.']);
+  if (IOS) return guide('홈 화면에 추가하기', ['공유 버튼(네모에서 화살표가 올라가는 모양)을 누릅니다. 안 보이면 점 세 개 버튼 안에 있습니다.', '목록을 올려 "홈 화면에 추가"를 누릅니다.', '오른쪽 위 "추가"를 누릅니다.']);
+  if (AND) return guide('앱으로 설치하기', ['오른쪽 위나 아래의 메뉴 버튼을 누릅니다.', '"앱 설치" 또는 "홈 화면에 추가"를 누릅니다.', '"설치"를 누릅니다.']);
+  guide('PC에 설치하기', ['크롬이나 엣지로 이 주소를 엽니다.', '주소창 오른쪽의 설치 아이콘을 누릅니다.', '"설치"를 누릅니다.']);
+}
+function addInstall() {
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return; // 이미 앱으로 열었으면 버튼 없음
+  const host = document.querySelector('#bar') || document.querySelector('header'); let had = false; try { had = !!localStorage.getItem(FLAG); } catch (e) {}
+  const st = document.createElement('style'); st.textContent = '#ib{background:#fff6d6!important;color:#000;border:2px solid #00205b!important;font-weight:700;min-height:46px;padding:0 16px;font-size:17px;white-space:nowrap}@media(max-width:600px){#bar #ib,header #ib{flex:1 1 100%;order:-1}}#ig{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;user-select:text}#ig>div{background:#fff;color:#000;max-width:420px;width:100%;padding:24px 22px;font:18px/1.6 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}#ig h2{font-size:22px;margin:0 0 12px}#ig ol{padding-left:24px;margin:0 0 18px}#ig li{margin:0 0 8px}#ig button{width:100%;min-height:52px;background:#00205b;color:#fff;border:0;font:inherit;font-weight:700}@media print{#ig{display:none!important}}';
+  document.head.append(st); ib = document.createElement('button'); ib.id = 'ib'; ib.type = 'button'; ib.textContent = '앱 설치'; ib.hidden = had && !ask; ib.onclick = install; host.prepend(ib);
+  if (host.tagName === 'HEADER' && innerWidth > 600) host.append(ib);
+}
 (async () => {
   const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -23,7 +52,7 @@
     const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey('raw', raw('HBpXvTx7pV2DsBpCnIDM3shiGOhbY5MXI+ziMNSmLos='), 'AES-GCM', false, ['decrypt']);
     const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))));
     document.getElementById('ls').remove(); document.head.insertAdjacentHTML('beforeend', a.styles); document.body.innerHTML = a.body;
-    const s = document.createElement('script'); s.textContent = a.js; document.body.append(s);
+    const s = document.createElement('script'); s.textContent = a.js; document.body.append(s); addInstall();
   } catch (e) { document.getElementById('lm').textContent = '열지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; }
 })();
 </script>
