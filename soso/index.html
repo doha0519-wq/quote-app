@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="호실 견적서">
+<meta name="format-detection" content="telephone=no">
+<title>호실 견적서</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<style id="ls">*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}#login{font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:420px;margin:12vh auto 0;padding:0 24px;color:#000}#login h1{font-size:26px;margin-bottom:12px}#login label{display:block;margin-top:20px}#login input,#login button{font:inherit;width:100%;height:54px;border:1px solid #000;border-radius:0;padding:0 12px;-webkit-appearance:none}#login button{background:#00205b;color:#fff;margin-top:12px}#login #lm{color:#b00000;min-height:1.6em;margin-top:8px}#login small{display:block;font-size:15px;margin-top:20px;color:#444}</style>
+</head>
+<body>
+<form id="login" hidden><h1>호실 견적서</h1><p>받으신 비밀번호를 넣어 주세요. 이 기기에서는 한 번만 넣으면 됩니다.</p><label for="pw">비밀번호</label><input id="pw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button>열기</button><p id="lm" role="alert"></p><small id="tip">앱처럼 쓰려면 먼저 사파리 공유 버튼에서 "홈 화면에 추가"를 하고, 홈 화면의 아이콘으로 열어 비밀번호를 넣으세요.</small></form>
+<script>
+(async () => {
+  const f = document.getElementById('login'), m = document.getElementById('lm'), KEY = 'vlq-soso', raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.getElementById('tip').hidden = true;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let bin; const load = async () => bin ||= new Uint8Array(await (await fetch('app.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('net'); return r; })).arrayBuffer()); // 소금 16 + iv 12 + 암호문
+  const open = async bits => { const k = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin.slice(16, 28) }, k, bin.slice(28)))); };
+  const start = a => { document.getElementById('ls').remove(); document.head.insertAdjacentHTML('beforeend', a.styles); document.body.innerHTML = a.body; const s = document.createElement('script'); s.textContent = a.js; document.body.append(s); };
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) try { await load(); start(await open(raw(saved))); return; } catch (e) { if (!bin) m.textContent = '인터넷 연결을 확인해 주세요.'; }
+  f.hidden = false;
+  f.onsubmit = async e => { e.preventDefault(); m.textContent = '확인하는 중입니다.';
+    try { await load(); } catch (x) { m.textContent = '인터넷 연결을 확인해 주세요.'; return; }
+    const pw = document.getElementById('pw').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    try { const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bin.slice(0, 16), iterations: 600000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), 256), a = await open(b);
+      try { localStorage.setItem(KEY, btoa(String.fromCharCode(...new Uint8Array(b)))); } catch (x) {} start(a);
+    } catch (x) { m.textContent = '비밀번호가 맞지 않습니다.'; } };
+})();
+</script>
+</body>
+</html>
