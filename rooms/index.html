@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VL 남은 호실">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="VL르웨스트 남은 호실"><meta property="og:description" content="타입별, 층별 남은 호실을 볼 수 있습니다."><title>VL 남은 호실</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<style id="ls">*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}#login{font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:420px;margin:12vh auto 0;padding:0 24px;color:#000}#login h1{font-size:26px;margin-bottom:12px}#login label{display:block;margin-top:20px}#login input,#login button{font:inherit;width:100%;height:54px;border:1px solid #000;border-radius:0;padding:0 12px;-webkit-appearance:none}#login button{background:#00205b;color:#fff;margin-top:12px}#login #lm{color:#b00000;min-height:1.6em;margin-top:8px}#login small{display:block;font-size:15px;margin-top:20px;color:#444}</style>
+</head>
+<body>
+<div id="login"><h1>VL 남은 호실</h1><p id="lm" role="status">여는 중입니다.</p></div>
+<script>
+// 비밀번호 없음. 주소를 아는 사람은 누구나 열 수 있다. 아래 값은 저장소 검색에 내용이 걸리지 않게 하는 용도일 뿐이다.
+(async () => {
+  const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try {
+    const r = await fetch('rooms.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('net');
+    const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey('raw', raw('HBpXvTx7pV2DsBpCnIDM3shiGOhbY5MXI+ziMNSmLos='), 'AES-GCM', false, ['decrypt']);
+    const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))));
+    document.getElementById('ls').remove(); document.head.insertAdjacentHTML('beforeend', a.styles); document.body.innerHTML = a.body;
+    const s = document.createElement('script'); s.textContent = a.js; document.body.append(s);
+  } catch (e) { document.getElementById('lm').textContent = '열지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; }
+})();
+</script>
+</body>
+</html>
